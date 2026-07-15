@@ -15,6 +15,7 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import PortalHub from './pages/PortalHub';
 import Placements from './pages/Placements';
+import CourseDetail from './pages/CourseDetail';
 
 // Scroll to top on every route change
 function ScrollToTop() {
@@ -30,11 +31,12 @@ function Layout() {
     <>
       <ScrollToTop />
       <Header />
-      {/* Main content — push down by header height */}
+      {/* Main content — pages handle their own top padding */}
       <div style={{ minHeight: '100vh' }}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/courses" element={<Courses />} />
+          <Route path="/courses/:slug" element={<CourseDetail />} />
           <Route path="/admissions" element={<Admissions />} />
           <Route path="/campus-life" element={<CampusLife />} />
           <Route path="/events" element={<Events />} />

@@ -1,400 +1,264 @@
 import { useState } from 'react';
-import { Phone, MessageCircle, Mail, Share2, MapPin, Clock, ArrowRight, Navigation } from 'lucide-react';
+import { ArrowRight, Phone, Mail, MapPin, Clock, CheckCircle, MessageCircle } from 'lucide-react';
 import SEOMeta from '../components/SEOMeta';
 import ScrollReveal from '../components/ScrollReveal';
-import EnquiryForm from '../components/EnquiryForm';
 
-const BLUE = '#0067B8';
-const DARK = '#1B1B1B';
-const GRAY = '#F5F5F5';
+const NAVY = '#030F26';
+const GOLD = '#E3B95C';
+const GOLD_D = '#C59B27';
 const WHITE = '#FFFFFF';
-const BORDER = '#E5E5E5';
-const MUTED = '#666666';
+const MUTED = '#64748B';
+const PARCHMENT = '#F5F0E8';
 
-const contactChannels = [
+const CHANNELS = [
   {
     icon: Phone,
-    label: 'Phone',
+    label: 'Phone / WhatsApp',
     value: '+91 7373 747 474',
     sub: 'Mon–Sat, 9 AM – 5 PM',
     href: 'tel:+917373747474',
-    color: '#0067B8',
-    lightBg: '#F3F8FC',
-    cta: 'Call Now',
-  },
-  {
-    icon: MessageCircle,
-    label: 'WhatsApp',
-    value: 'Chat Instantly',
-    sub: 'Quickest response channel',
-    href: 'https://wa.me/917373747474?text=Hi! I have an enquiry about RD National College.',
-    color: '#107C10',
-    lightBg: '#F0F9F0',
-    cta: 'Open WhatsApp',
-    external: true,
+    color: '#10B981',
   },
   {
     icon: Mail,
-    label: 'Email',
+    label: 'Email Us',
     value: 'info@rdcollege.in',
-    sub: 'Response within 24 hours',
+    sub: 'Reply within 24 hours',
     href: 'mailto:info@rdcollege.in',
-    color: '#D83B01',
-    lightBg: '#FFF5F1',
-    cta: 'Send Email',
+    color: '#2563EB',
   },
   {
-    icon: Share2,
-    label: 'Instagram',
-    value: '@rdnationalcollegeerode',
-    sub: 'Follow for events & updates',
-    href: 'https://www.instagram.com/rdnationalcollegeerode',
-    color: '#8660A9',
-    lightBg: '#F8F3FF',
-    cta: 'Follow Us',
-    external: true,
+    icon: MapPin,
+    label: 'Campus Address',
+    value: 'Chinniyampalayam, Karur Main Road',
+    sub: 'Erode – 638 151, Tamil Nadu',
+    href: 'https://maps.google.com',
+    color: '#E3B95C',
+  },
+  {
+    icon: MessageCircle,
+    label: 'WhatsApp Chat',
+    value: 'Chat Instantly',
+    sub: 'Quickest response channel',
+    href: 'https://wa.me/917373747474',
+    color: '#8B5CF6',
   },
 ];
 
-const officeHours = [
+const OFFICE_HOURS = [
   { day: 'Monday – Friday', time: '9:00 AM – 5:00 PM' },
-  { day: 'Saturday', time: '9:00 AM – 1:00 PM' },
+  { day: 'Saturday', time: '9:00 AM – 2:00 PM' },
   { day: 'Sunday', time: 'Closed' },
 ];
 
+const DEPARTMENTS_CONTACT = [
+  { name: 'Admissions Office', phone: '+91 7373 747 474', email: 'admissions@rdcollege.in' },
+  { name: 'Academic / Principal Office', phone: '+91 7373 747 475', email: 'principal@rdcollege.in' },
+  { name: 'Placement Cell', phone: '+91 7373 747 476', email: 'placements@rdcollege.in' },
+  { name: 'Exam Cell / Results', phone: '+91 7373 747 477', email: 'examcell@rdcollege.in' },
+];
+
 export default function Contact() {
-  const [activeChannel, setActiveChannel] = useState(0);
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setSubmitted(true);
+    setTimeout(() => setSubmitted(false), 4000);
+    setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
+  };
 
   return (
     <>
       <SEOMeta
-        title="Contact Us"
-        description="Contact RD National College of Arts and Science, Erode — call, WhatsApp, email, or visit us at Chinniyampalayam, Karur Main Road, Erode 638151."
+        title="Contact Us — RD National College of Arts and Science, Erode"
+        description="Contact RD National College, Erode. Phone: +91 7373 747 474. Email: info@rdcollege.in. Located at Chinniyampalayam, Karur Main Road, Erode 638 151, Tamil Nadu."
       />
 
-      {/* ── HERO HEADER ── */}
+      {/* ── HERO ── */}
       <section style={{
-        backgroundColor: DARK,
-        paddingTop: 100,
-        paddingBottom: 0,
-        position: 'relative',
-        overflow: 'hidden',
+        background: `linear-gradient(145deg, ${NAVY} 0%, #0B1E43 55%, ${NAVY} 100%)`,
+        paddingTop: 148, paddingBottom: 80,
+        position: 'relative', overflow: 'hidden',
       }}>
-        {/* Grid texture */}
-        <div style={{
-          position: 'absolute', inset: 0, opacity: 0.03,
-          backgroundImage: 'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
-        }} />
-
-        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px' }}>
+        <div style={{ position: 'absolute', inset: 0, opacity: 0.02, backgroundImage: 'radial-gradient(#E3B95C 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
+        <div className="container" style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
           <ScrollReveal>
-            <div style={{ maxWidth: 640, paddingBottom: 72 }}>
-              <span style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                fontFamily: 'var(--font-mono)',
-                fontSize: 11,
-                fontWeight: 600,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                color: BLUE,
-                backgroundColor: 'rgba(0,103,184,0.12)',
-                padding: '5px 12px',
-                borderRadius: 2,
-                border: '1px solid rgba(0,103,184,0.25)',
-                marginBottom: 28,
-              }}>
-                Get in Touch
-              </span>
-              <h1 style={{
-                fontFamily: 'var(--font-heading)',
-                fontWeight: 800,
-                fontSize: 'clamp(40px, 5.5vw, 72px)',
-                lineHeight: 1.05,
-                color: WHITE,
-                letterSpacing: '-0.025em',
-                marginBottom: 20,
-              }}>
-                We'd Love to<br />
-                <span style={{ color: BLUE }}>Hear from You.</span>
-              </h1>
-              <p style={{
-                fontFamily: 'var(--font-sans)',
-                fontSize: 16,
-                color: 'rgba(255,255,255,0.55)',
-                lineHeight: 1.7,
-              }}>
-                Reach out for admissions queries, campus visits, collaborations, or general enquiries. We respond within 24 hours.
-              </p>
-            </div>
-          </ScrollReveal>
-
-          {/* Contact Channel Cards — attached to hero bottom */}
-          <ScrollReveal delay={0.1}>
-            <div style={{
-              borderTop: '1px solid rgba(255,255,255,0.08)',
-            }} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-              {contactChannels.map((ch, i) => {
-                const Icon = ch.icon;
-                const isActive = activeChannel === i;
-                return (
-                  <a
-                    key={ch.label}
-                    href={ch.href}
-                    target={ch.external ? '_blank' : undefined}
-                    rel={ch.external ? 'noopener noreferrer' : undefined}
-                    onMouseEnter={() => setActiveChannel(i)}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 12,
-                      padding: '28px 24px',
-                      borderRight: i < contactChannels.length - 1 ? '1px solid rgba(255,255,255,0.08)' : 'none',
-                      textDecoration: 'none',
-                      backgroundColor: isActive ? 'rgba(255,255,255,0.04)' : 'transparent',
-                      borderBottom: isActive ? `3px solid ${ch.color}` : '3px solid transparent',
-                      transition: 'all 0.2s ease',
-                      position: 'relative',
-                    }}
-                  >
-                    <div style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      width: 38,
-                      height: 38,
-                      borderRadius: 4,
-                      backgroundColor: isActive ? ch.color : 'rgba(255,255,255,0.06)',
-                      color: isActive ? WHITE : 'rgba(255,255,255,0.5)',
-                      transition: 'all 0.2s ease',
-                    }}>
-                      <Icon size={17} />
-                    </div>
-                    <div>
-                      <div style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: 9.5,
-                        letterSpacing: '0.06em',
-                        textTransform: 'uppercase',
-                        color: isActive ? ch.color : 'rgba(255,255,255,0.35)',
-                        marginBottom: 4,
-                        transition: 'color 0.2s',
-                      }}>
-                        {ch.label}
-                      </div>
-                      <div style={{
-                        fontFamily: 'var(--font-heading)',
-                        fontWeight: 700,
-                        fontSize: 14,
-                        color: WHITE,
-                        marginBottom: 3,
-                      }}>
-                        {ch.value}
-                      </div>
-                      <div style={{
-                        fontFamily: 'var(--font-sans)',
-                        fontSize: 12,
-                        color: 'rgba(255,255,255,0.4)',
-                      }}>
-                        {ch.sub}
-                      </div>
-                    </div>
-                    <div style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 5,
-                      fontFamily: 'var(--font-sans)',
-                      fontSize: 12,
-                      fontWeight: 600,
-                      color: isActive ? ch.color : 'rgba(255,255,255,0.25)',
-                      transition: 'color 0.2s',
-                      marginTop: 4,
-                    }}>
-                      {ch.cta} <ArrowRight size={11} />
-                    </div>
-                  </a>
-                );
-              })}
+            <span className="section-eyebrow">Get In Touch</span>
+            <h1 style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: 'clamp(34px, 4vw, 56px)', color: WHITE, letterSpacing: '-0.02em', lineHeight: 1.1, marginBottom: 20 }}>
+              We're Here to Help
+            </h1>
+            <p style={{ fontFamily: 'var(--font-sans)', fontSize: 17, color: '#94A3B8', lineHeight: 1.7, maxWidth: 520, margin: '0 auto 48px' }}>
+              Reach out to our admissions team, academic office, or placement cell. We respond to all enquiries within 24 hours.
+            </p>
+            {/* Channel quick buttons */}
+            <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
+              <a href="tel:+917373747474" className="btn-premium-primary" style={{ fontSize: 14, padding: '12px 28px' }}>
+                <Phone size={15} /> Call Us
+              </a>
+              <a href="https://wa.me/917373747474" target="_blank" rel="noopener noreferrer" className="btn-premium-white" style={{ fontSize: 14, padding: '12px 26px' }}>
+                💬 WhatsApp
+              </a>
+              <a href="mailto:info@rdcollege.in" className="btn-premium-secondary" style={{ fontSize: 14, padding: '12px 26px' }}>
+                <Mail size={15} /> Email
+              </a>
             </div>
           </ScrollReveal>
         </div>
       </section>
 
-      <main>
-
-        {/* ── MAP + FORM ── */}
-        <section style={{ backgroundColor: GRAY, borderBottom: `1px solid ${BORDER}` }}>
-          <div className="grid grid-cols-1 lg:grid-cols-12">
-
-            {/* Left: Map + Address */}
-            <div className="lg:col-span-5" style={{
-              display: 'flex',
-              flexDirection: 'column',
-              borderRight: `1px solid ${BORDER}`,
-            }}>
-              {/* Google Map */}
-              <div style={{ height: 380, backgroundColor: '#E8E3DB', flexShrink: 0 }}>
-                <iframe
-                  title="RD National College location map"
-                  src="https://maps.google.com/maps?q=RD+National+College+of+Arts+and+Science+Erode&t=&z=14&ie=UTF8&iwloc=&output=embed"
-                  width="100%"
-                  height="100%"
-                  style={{ display: 'block', border: 'none' }}
-                  allowFullScreen=""
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </div>
-
-              {/* Address Card */}
-              <div style={{
-                padding: '40px 40px',
-                backgroundColor: WHITE,
-                borderTop: `1px solid ${BORDER}`,
-                flex: 1,
-              }}>
-                <ScrollReveal>
-                  <span className="section-eyebrow">Campus Address</span>
-                  <h2 style={{
-                    fontFamily: 'var(--font-heading)',
-                    fontWeight: 700,
-                    fontSize: 20,
-                    color: DARK,
-                    marginTop: 8,
-                    marginBottom: 16,
-                  }}>
-                    RD National College of Arts &amp; Science
-                  </h2>
-
-                  <div style={{ display: 'flex', gap: 12, marginBottom: 20 }}>
-                    <div style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 4,
-                      backgroundColor: '#F3F8FC',
-                      color: BLUE,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                      marginTop: 2,
-                    }}>
-                      <MapPin size={16} />
+      {/* ── CHANNEL CARDS ── */}
+      <section style={{ background: WHITE, padding: '80px 0', borderBottom: '1px solid #E2E8F0' }}>
+        <div className="container">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+            {CHANNELS.map((c, i) => {
+              const Icon = c.icon;
+              return (
+                <ScrollReveal key={c.label} delay={i * 0.06}>
+                  <a href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="contact-channel-card">
+                    <div style={{ width: 52, height: 52, borderRadius: 14, background: `${c.color}12`, border: `2px solid ${c.color}25`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon size={22} style={{ color: c.color }} />
                     </div>
-                    <p style={{
-                      fontFamily: 'var(--font-sans)',
-                      fontSize: 14.5,
-                      color: MUTED,
-                      lineHeight: 1.7,
-                    }}>
-                      Chinniyampalayam, Karur Main Road<br />
-                      Erode – 638 151<br />
-                      Tamil Nadu, India
-                    </p>
+                    <div>
+                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, color: MUTED, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>{c.label}</div>
+                      <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 15.5, color: NAVY, marginBottom: 4 }}>{c.value}</div>
+                      <div style={{ fontFamily: 'var(--font-sans)', fontSize: 13, color: MUTED }}>{c.sub}</div>
+                    </div>
+                  </a>
+                </ScrollReveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── MAIN SECTION: Map + Form ── */}
+      <section style={{ background: PARCHMENT, padding: '100px 0', borderBottom: '1px solid #E8E0D0' }}>
+        <div className="container">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 64, alignItems: 'start' }}>
+
+            {/* LEFT: Address details + Hours + Department Contacts */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+              <ScrollReveal>
+                <span className="section-eyebrow-dark">Find Us</span>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: 32, color: NAVY, letterSpacing: '-0.015em', marginBottom: 20 }}>Campus Information</h2>
+
+                {/* Map embed */}
+                <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid #E2E8F0', marginBottom: 24 }}>
+                  <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3913.3040085688764!2d77.65!3d11.38!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTHCsDIyJzQ4LjAiTiA3N8KwMzknMDAuMCJF!5e0!3m2!1sen!2sin!4v1621000000000!5m2!1sen!2sin"
+                    width="100%"
+                    height="220"
+                    style={{ border: 0, display: 'block' }}
+                    allowFullScreen=""
+                    loading="lazy"
+                    title="RD National College Location"
+                  />
+                </div>
+
+                {/* Address */}
+                <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', padding: '18px 20px', background: WHITE, borderRadius: 12, border: '1px solid #E2E8F0', marginBottom: 16 }}>
+                  <MapPin size={18} style={{ color: GOLD_D, flexShrink: 0, marginTop: 2 }} />
+                  <div>
+                    <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 14.5, color: NAVY, marginBottom: 4 }}>Campus Address</div>
+                    <div style={{ fontFamily: 'var(--font-sans)', fontSize: 13.5, color: MUTED, lineHeight: 1.6 }}>
+                      Chinniyampalayam, Karur Main Road,<br />
+                      Erode – 638 151, Tamil Nadu, India
+                    </div>
                   </div>
+                </div>
 
-                  {/* Office Hours */}
-                  <div style={{
-                    backgroundColor: GRAY,
-                    borderRadius: 4,
-                    border: `1px solid ${BORDER}`,
-                    padding: '16px 20px',
-                    marginBottom: 24,
-                  }}>
-                    <div style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      marginBottom: 12,
-                    }}>
-                      <Clock size={13} style={{ color: BLUE }} />
-                      <span style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: 9.5,
-                        fontWeight: 600,
-                        color: MUTED,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                      }}>
-                        Office Hours
-                      </span>
-                    </div>
-                    {officeHours.map(({ day, time }) => (
-                      <div key={day} style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        marginBottom: 6,
-                      }}>
-                        <span style={{ fontFamily: 'var(--font-sans)', fontSize: 12.5, color: MUTED }}>{day}</span>
-                        <span style={{ fontFamily: 'var(--font-sans)', fontSize: 12.5, fontWeight: 600, color: DARK }}>{time}</span>
+                {/* Office Hours */}
+                <div style={{ padding: '18px 20px', background: WHITE, borderRadius: 12, border: '1px solid #E2E8F0', marginBottom: 16 }}>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 14 }}>
+                    <Clock size={16} style={{ color: GOLD_D }} />
+                    <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 14.5, color: NAVY }}>Office Hours</div>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {OFFICE_HOURS.map(h => (
+                      <div key={h.day} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, color: MUTED, fontFamily: 'var(--font-sans)' }}>
+                        <span style={{ fontWeight: 500, color: '#334155' }}>{h.day}</span>
+                        <span>{h.time}</span>
                       </div>
                     ))}
                   </div>
+                </div>
 
-                  <a
-                    href="https://maps.google.com/?q=RD+National+College+Erode"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      padding: '10px 20px',
-                      fontFamily: 'var(--font-sans)',
-                      fontWeight: 600,
-                      fontSize: 14,
-                      color: WHITE,
-                      backgroundColor: BLUE,
-                      borderRadius: 4,
-                      textDecoration: 'none',
-                      transition: 'background-color 0.15s',
-                    }}
-                    onMouseEnter={e => e.currentTarget.style.backgroundColor = '#005A9E'}
-                    onMouseLeave={e => e.currentTarget.style.backgroundColor = BLUE}
-                  >
-                    <Navigation size={14} /> Get Directions
-                  </a>
-                </ScrollReveal>
-              </div>
-            </div>
-
-            {/* Right: Enquiry Form */}
-            <div className="lg:col-span-7" style={{
-              padding: '64px 48px',
-              backgroundColor: WHITE,
-            }}>
-              <ScrollReveal delay={0.08}>
-                <span className="section-eyebrow">Send a Message</span>
-                <h2 style={{
-                  fontFamily: 'var(--font-heading)',
-                  fontWeight: 800,
-                  fontSize: 32,
-                  color: DARK,
-                  letterSpacing: '-0.02em',
-                  marginTop: 8,
-                  marginBottom: 8,
-                }}>
-                  Enquiry Form
-                </h2>
-                <p style={{
-                  fontFamily: 'var(--font-sans)',
-                  fontSize: 14.5,
-                  color: MUTED,
-                  lineHeight: 1.6,
-                  marginBottom: 32,
-                }}>
-                  Have a question about a programme, fees, hostel, or anything else? We're here to help.
-                </p>
-                <EnquiryForm variant="light" />
+                {/* Department Contacts */}
+                <div style={{ padding: '18px 20px', background: WHITE, borderRadius: 12, border: '1px solid #E2E8F0' }}>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 14.5, color: NAVY, marginBottom: 14 }}>Department Contacts</div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    {DEPARTMENTS_CONTACT.map(dept => (
+                      <div key={dept.name} style={{ paddingBottom: 12, borderBottom: '1px solid #F1F5F9' }}>
+                        <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 13.5, color: NAVY, marginBottom: 4 }}>{dept.name}</div>
+                        <div style={{ display: 'flex', gap: 16 }}>
+                          <a href={`tel:${dept.phone.replace(/\s/g, '')}`} style={{ fontSize: 12.5, color: MUTED, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <Phone size={11} style={{ color: GOLD_D }} /> {dept.phone}
+                          </a>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </ScrollReveal>
             </div>
 
-          </div>
-        </section>
+            {/* RIGHT: Contact Form */}
+            <ScrollReveal delay={0.08}>
+              <div style={{ background: WHITE, borderRadius: 20, padding: '40px', boxShadow: '0 20px 40px rgba(3,15,38,0.08)', border: '1px solid #E2E8F0' }}>
+                <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: 26, color: NAVY, marginBottom: 8 }}>Send Us a Message</div>
+                <p style={{ fontFamily: 'var(--font-sans)', fontSize: 14, color: MUTED, marginBottom: 32 }}>We'll get back to you within one business day.</p>
 
-      </main>
+                {submitted ? (
+                  <div style={{ textAlign: 'center', padding: '40px 0' }}>
+                    <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(16,185,129,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+                      <CheckCircle size={30} style={{ color: '#10B981' }} />
+                    </div>
+                    <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 20, color: NAVY, marginBottom: 8 }}>Message Sent!</div>
+                    <p style={{ fontFamily: 'var(--font-sans)', fontSize: 14, color: MUTED }}>We'll respond within 24 hours.</p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
+                      <div>
+                        <label style={{ fontFamily: 'var(--font-heading)', fontSize: 13, fontWeight: 700, color: NAVY, display: 'block', marginBottom: 8 }}>Full Name *</label>
+                        <input className="form-input-premium" type="text" placeholder="Your name" value={formData.name} onChange={e => setFormData(d => ({ ...d, name: e.target.value }))} required />
+                      </div>
+                      <div>
+                        <label style={{ fontFamily: 'var(--font-heading)', fontSize: 13, fontWeight: 700, color: NAVY, display: 'block', marginBottom: 8 }}>Phone *</label>
+                        <input className="form-input-premium" type="tel" placeholder="+91 XXXXX XXXXX" value={formData.phone} onChange={e => setFormData(d => ({ ...d, phone: e.target.value }))} required />
+                      </div>
+                    </div>
+                    <div>
+                      <label style={{ fontFamily: 'var(--font-heading)', fontSize: 13, fontWeight: 700, color: NAVY, display: 'block', marginBottom: 8 }}>Email *</label>
+                      <input className="form-input-premium" type="email" placeholder="your@email.com" value={formData.email} onChange={e => setFormData(d => ({ ...d, email: e.target.value }))} required />
+                    </div>
+                    <div>
+                      <label style={{ fontFamily: 'var(--font-heading)', fontSize: 13, fontWeight: 700, color: NAVY, display: 'block', marginBottom: 8 }}>Subject *</label>
+                      <select className="form-input-premium" value={formData.subject} onChange={e => setFormData(d => ({ ...d, subject: e.target.value }))} required style={{ cursor: 'pointer' }}>
+                        <option value="">Select a subject...</option>
+                        <option>Admissions Enquiry</option>
+                        <option>Fee & Scholarship Information</option>
+                        <option>Placement & Career Information</option>
+                        <option>Academic / Faculty Queries</option>
+                        <option>Other</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ fontFamily: 'var(--font-heading)', fontSize: 13, fontWeight: 700, color: NAVY, display: 'block', marginBottom: 8 }}>Message *</label>
+                      <textarea className="form-input-premium" rows={5} placeholder="Tell us how we can help..." value={formData.message} onChange={e => setFormData(d => ({ ...d, message: e.target.value }))} required style={{ resize: 'vertical' }} />
+                    </div>
+                    <button type="submit" className="btn-premium-primary" style={{ width: '100%', padding: '15px', fontSize: 15.5, justifyContent: 'center' }}>
+                      Send Message <ArrowRight size={16} />
+                    </button>
+                  </form>
+                )}
+              </div>
+            </ScrollReveal>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

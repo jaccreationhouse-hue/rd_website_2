@@ -1,994 +1,318 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  User, BookOpen, FileText, Calendar, Shield, Award, Download,
-  AlertCircle, CheckCircle, Eye, EyeOff, Lock, Database, Search,
-  Building, Clock, ArrowRight, X, Info
+  User, FileText, Calendar, BookOpen, Download, Database,
+  ExternalLink, ChevronDown, ChevronUp, ArrowRight, Shield,
+  LayoutGrid, Wifi, BookMarked, BarChart3, Lock
 } from 'lucide-react';
 import SEOMeta from '../components/SEOMeta';
 import ScrollReveal from '../components/ScrollReveal';
 
-const BLUE = '#0067B8';
-const DARK = '#1B1B1B';
-const GRAY = '#F5F5F5';
+const NAVY = '#030F26';
+const GOLD = '#E3B95C';
+const GOLD_D = '#C59B27';
 const WHITE = '#FFFFFF';
-const BORDER = '#E5E5E5';
-const MUTED = '#666666';
+const MUTED = '#64748B';
+const PARCHMENT = '#F5F0E8';
 
-// ── MOCK DATA ──
-const portalsList = [
+const PORTAL_TILES = [
   {
-    id: 'student',
-    title: 'Student Portal',
-    desc: 'Access grades, semester attendance logs, exam hall tickets, and fee transaction histories.',
     icon: User,
-    color: '#0067B8',
-    lightBg: '#F3F8FC',
-    role: 'Student ID (e.g. RD202601)'
+    label: 'Student Dashboard',
+    sub: 'Attendance, Circulars & Results',
+    href: 'https://erp.rdcollege.in',
+    color: '#2563EB',
+    bg: 'rgba(37,99,235,0.08)',
+    external: true,
   },
   {
-    id: 'staff',
-    title: 'Staff & Faculty Portal',
-    desc: 'Log student attendance, input Continuous Internal Assessment (CIA) marks, and manage leave plans.',
-    icon: Database,
-    color: '#4F46E5',
-    lightBg: '#F5F3FF',
-    role: 'Employee Code'
+    icon: BarChart3,
+    label: 'Exam Results',
+    sub: 'Semester-wise Grade Reports',
+    href: 'https://results.rdcollege.in',
+    color: '#10B981',
+    bg: 'rgba(16,185,129,0.08)',
+    external: true,
   },
   {
-    id: 'library',
-    title: 'E-Library & OPAC',
-    desc: 'Browse physical library catalogs, search e-journals (IEEE, DELNET), and check book renewals.',
-    icon: BookOpen,
-    color: '#107C10',
-    lightBg: '#F0F9F0',
-    role: 'Library Card Number'
+    icon: BookMarked,
+    label: 'Library Catalog',
+    sub: 'Search 20,000+ Reference Books',
+    href: 'https://library.rdcollege.in',
+    color: '#E3B95C',
+    bg: 'rgba(227,185,92,0.08)',
+    external: true,
   },
   {
-    id: 'alumni',
-    title: 'Alumni Association Network',
-    desc: 'Register for networking events, apply for job referrals, or request official transcript forms.',
-    icon: Award,
-    color: '#D83B01',
-    lightBg: '#FFF5F1',
-    role: 'Registration Number / Email'
-  }
+    icon: Wifi,
+    label: 'Campus Wi-Fi',
+    sub: 'Network Registration & Access',
+    href: 'https://wifi.rdcollege.in',
+    color: '#8B5CF6',
+    bg: 'rgba(139,92,246,0.08)',
+    external: true,
+  },
+  {
+    icon: FileText,
+    label: 'Fee Payment',
+    sub: 'Online Tuition & Hostel Fees',
+    href: 'https://fees.rdcollege.in',
+    color: '#EF4444',
+    bg: 'rgba(239,68,68,0.08)',
+    external: true,
+  },
+  {
+    icon: Calendar,
+    label: 'Academic Calendar',
+    sub: 'Exam Dates, Holidays & Events',
+    href: '#downloads',
+    color: '#F59E0B',
+    bg: 'rgba(245,158,11,0.08)',
+    external: false,
+  },
 ];
 
-const syllabiData = [
-  { course: 'BCA (Computer Applications)', batch: '2025–28', link: '#', size: '1.2 MB' },
-  { course: 'B.Sc Computer Science', batch: '2025–28', link: '#', size: '1.1 MB' },
-  { course: 'B.Sc Artificial Intelligence & DS', batch: '2025–28', link: '#', size: '1.4 MB' },
-  { course: 'B.Sc Visual Communication', batch: '2025–28', link: '#', size: '1.8 MB' },
-  { course: 'B.Sc Costume Design & Fashion', batch: '2025–28', link: '#', size: '2.1 MB' },
-  { course: 'BBA (Business Administration)', batch: '2025–28', link: '#', size: '0.9 MB' },
-  { course: 'B.Com & B.Com CA / PA', batch: '2025–28', link: '#', size: '1.5 MB' },
+const DOWNLOADS = [
+  { category: 'Syllabi', items: [
+    { name: 'BCA Syllabus 2024–27', type: 'PDF', size: '2.1 MB' },
+    { name: 'B.Sc Computer Science Syllabus', type: 'PDF', size: '1.8 MB' },
+    { name: 'B.Sc AI & Data Science Syllabus', type: 'PDF', size: '2.3 MB' },
+    { name: 'B.Sc Cyber Security Syllabus', type: 'PDF', size: '1.9 MB' },
+    { name: 'B.Sc Visual Communication Syllabus', type: 'PDF', size: '1.6 MB' },
+    { name: 'BBA & B.Com Syllabi', type: 'PDF', size: '2.0 MB' },
+  ]},
+  { category: 'Forms & Documents', items: [
+    { name: 'Admission Application Form', type: 'PDF', size: '450 KB' },
+    { name: 'Transfer Certificate Request Form', type: 'PDF', size: '280 KB' },
+    { name: 'Scholarship Application Form', type: 'PDF', size: '380 KB' },
+    { name: 'Migration Certificate Form', type: 'PDF', size: '260 KB' },
+    { name: 'Study Certificate Request', type: 'PDF', size: '220 KB' },
+  ]},
+  { category: 'Brochures', items: [
+    { name: 'RD National College Prospectus 2026–27', type: 'PDF', size: '8.2 MB' },
+    { name: 'Department-wise Course Brochure', type: 'PDF', size: '4.1 MB' },
+    { name: 'Placement Report 2024–25', type: 'PDF', size: '3.6 MB' },
+    { name: 'Fee Structure 2026–27', type: 'PDF', size: '560 KB' },
+  ]},
 ];
 
-const timetableData = [
-  { title: 'Odd Semester End-Examinations Schedule', date: 'October 2026 Session', size: '420 KB' },
-  { title: 'Continuous Internal Assessment (CIA-I) Timetable', date: 'August 2026 Session', size: '240 KB' },
-  { title: 'Practical Laboratory Board Exam Batches', date: 'November 2026 Session', size: '310 KB' },
-  { title: 'Sports Quota Selection Trial Calendar', date: 'July 2026 Session', size: '180 KB' },
+const COMPLIANCE = [
+  { title: 'Anti-Ragging Policy', desc: "RD National College maintains a strict zero-tolerance anti-ragging policy. All incidents can be reported to the Principal's office or via the national helpline 1800-180-5522." },
+  { title: 'Grievance Redressal', desc: 'A dedicated Grievance Redressal Committee addresses student complaints formally. Students can submit grievances in writing or via the ERP portal under the "Grievances" section.' },
+  { title: 'Right to Information (RTI)', desc: 'RTI applications may be submitted to the Public Information Officer. Physical submissions are accepted at the college office. Response is provided within 30 working days.' },
+  { title: 'UGC & Regulatory Compliance', desc: 'The college maintains full compliance with UGC, AICTE, and Periyar University regulations. Updated regulatory disclosures are available at the administrative office.' },
 ];
 
-const formsData = [
-  { title: 'Government Post-Metric Scholarship Application Form', type: 'PDF Form', size: '650 KB' },
-  { title: 'Application Form for Transcript & Migration Certificates', type: 'PDF Form', size: '380 KB' },
-  { title: 'Hostel Accommodation Booking & Undertaking Form', type: 'PDF Form', size: '450 KB' },
-  { title: 'Bus Route Allocation / Change Request Application', type: 'PDF Form', size: '290 KB' },
-];
-
-const complianceData = [
-  {
-    title: 'Internal Quality Assurance Cell (IQAC)',
-    content: 'Established to monitor and evaluate quality enhancement measures, the IQAC cell prepares the Annual Quality Assurance Report (AQAR) and maintains institutional documentation in alignment with NAAC criteria.'
-  },
-  {
-    title: 'NAAC Accreditation Status',
-    content: 'RD National College of Arts and Science is accredited by the National Assessment and Accreditation Council (NAAC) with a distinguished grade, verifying institutional standards of infrastructure and pedagogy.'
-  },
-  {
-    title: 'NIRF & AISHE Mandatory Disclosures',
-    content: 'All details regarding our participation in the National Institutional Ranking Framework (NIRF) and our annual reports to the All India Survey on Higher Education (AISHE) are openly published for public audit.'
-  },
-  {
-    title: 'Anti-Ragging Committee & Discipline Mandates',
-    content: 'RD National enforces a strict zero-tolerance policy towards ragging. A specialized disciplinary committee consisting of academic directors, local magistrates, and student advisors meets weekly.'
-  }
-];
+function AccordionItem({ title, desc }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ border: '1px solid #E2E8F0', borderRadius: 10, overflow: 'hidden', marginBottom: 10 }}>
+      <button
+        onClick={() => setOpen(o => !o)}
+        style={{ width: '100%', background: open ? NAVY : WHITE, border: 'none', cursor: 'pointer', padding: '16px 22px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', transition: 'background 0.2s' }}
+      >
+        <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 15, color: open ? GOLD : NAVY }}>{title}</span>
+        {open ? <ChevronUp size={16} style={{ color: GOLD }} /> : <ChevronDown size={16} style={{ color: MUTED }} />}
+      </button>
+      {open && (
+        <div style={{ padding: '16px 22px', background: '#FAFBFC', borderTop: '1px solid #E2E8F0' }}>
+          <p style={{ fontFamily: 'var(--font-sans)', fontSize: 14, color: MUTED, lineHeight: 1.7 }}>{desc}</p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function PortalHub() {
-  const [activeTab, setActiveTab] = useState('syllabi');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [loginModal, setLoginModal] = useState(null);
-  const [showPassword, setShowPassword] = useState(false);
-  const [loginError, setLoginError] = useState('');
-  const [loginSuccess, setLoginSuccess] = useState(false);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [activeAccordion, setActiveAccordion] = useState(0);
-
-  // Disciplinary complaint states
-  const [complaintName, setComplaintName] = useState('');
-  const [complaintType, setComplaintType] = useState('Anti-Ragging');
-  const [complaintText, setComplaintText] = useState('');
-  const [complaintSubmitted, setComplaintSubmitted] = useState(false);
-
-  const handleLoginSubmit = (e) => {
-    e.preventDefault();
-    if (!username || !password) {
-      setLoginError('Please enter both code and password.');
-      return;
-    }
-    setLoginError('');
-    setLoginSuccess(true);
-    setTimeout(() => {
-      setLoginSuccess(false);
-      setLoginModal(null);
-      setUsername('');
-      setPassword('');
-    }, 1500);
-  };
-
-  const handleComplaintSubmit = (e) => {
-    e.preventDefault();
-    if (!complaintText) return;
-    setComplaintSubmitted(true);
-    setTimeout(() => {
-      setComplaintSubmitted(false);
-      setComplaintName('');
-      setComplaintText('');
-    }, 3000);
-  };
-
-  const filteredSyllabi = syllabiData.filter(s =>
-    s.course.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const [activeDownload, setActiveDownload] = useState('Syllabi');
 
   return (
     <>
       <SEOMeta
-        title="Student & Resources Portal Hub"
-        description="Access Student, Staff, E-Library, and Alumni portals. Download official course syllabi, timetables, IQAC files, and NAAC compliance forms."
+        title="Student Portal Hub — RD National College of Arts and Science"
+        description="Access student portals, download syllabi, forms, and brochures, check exam results, library catalog, and campus Wi-Fi at RD National College."
       />
 
-      {/* Hero Header */}
+      {/* ── HERO ── */}
       <section style={{
-        backgroundColor: DARK,
-        color: WHITE,
-        paddingTop: 100,
-        paddingBottom: 64,
-        position: 'relative',
-        overflow: 'hidden',
+        background: `linear-gradient(145deg, ${NAVY} 0%, #0B1E43 55%, ${NAVY} 100%)`,
+        paddingTop: 148, paddingBottom: 80,
+        position: 'relative', overflow: 'hidden',
       }}>
-        <div style={{
-          position: 'absolute', inset: 0, opacity: 0.03,
-          backgroundImage: 'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
-        }} />
-
-        <div className="container" style={{ position: 'relative', zIndex: 1 }}>
+        <div style={{ position: 'absolute', inset: 0, opacity: 0.02, backgroundImage: 'radial-gradient(#E3B95C 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
+        <div className="container" style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
           <ScrollReveal>
-            <span style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              fontFamily: 'var(--font-mono)',
-              fontSize: 11,
-              fontWeight: 600,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              color: BLUE,
-              backgroundColor: 'rgba(0,103,184,0.12)',
-              padding: '5px 12px',
-              borderRadius: 2,
-              border: '1px solid rgba(0,103,184,0.25)',
-              marginBottom: 24,
-            }}>
-              Academic Portals &amp; Compliance Hub
-            </span>
-            <h1 style={{
-              fontFamily: 'var(--font-heading)',
-              fontWeight: 800,
-              fontSize: 'clamp(36px, 5vw, 56px)',
-              lineHeight: 1.1,
-              letterSpacing: '-0.02em',
-              marginBottom: 20,
-            }}>
-              Portal &amp; Digital Resources
+            <span className="section-eyebrow">Student Services</span>
+            <h1 style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: 'clamp(32px, 4vw, 52px)', color: WHITE, letterSpacing: '-0.02em', lineHeight: 1.1, marginBottom: 20 }}>
+              Student Portal Hub
             </h1>
-            <p style={{
-              fontFamily: 'var(--font-sans)',
-              fontSize: 16.5,
-              color: '#A6A6A6',
-              maxWidth: 580,
-              lineHeight: 1.65,
-            }}>
-              One-stop access to single-sign-on administrative portals, official syllabus downloads, exam schedules, and institutional quality disclosures.
+            <p style={{ fontFamily: 'var(--font-sans)', fontSize: 16, color: '#94A3B8', lineHeight: 1.7, maxWidth: 520, margin: '0 auto' }}>
+              One central hub for all student services — ERP, results, library, fee payment, downloads, and compliance information.
             </p>
           </ScrollReveal>
         </div>
       </section>
 
-      {/* Main Content Area */}
-      <main style={{ backgroundColor: GRAY, paddingBottom: 96 }}>
-
-        {/* ── SECTION 1: INTERACTIVE PORTALS GRID ── */}
-        <section style={{ padding: '80px 0 0' }}>
-          <div className="container">
-            <ScrollReveal>
-              <div style={{ marginBottom: 40 }}>
-                <span className="section-eyebrow">Single Sign-On</span>
-                <h2 style={{
-                  fontFamily: 'var(--font-heading)',
-                  fontWeight: 700,
-                  fontSize: 28,
-                  color: DARK,
-                  letterSpacing: '-0.01em',
-                }}>
-                  Digital Campus Portals
-                </h2>
-              </div>
-            </ScrollReveal>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {portalsList.map((portal) => {
-                const Icon = portal.icon;
-                return (
-                  <ScrollReveal key={portal.id}>
-                    <div
-                      onClick={() => setLoginModal(portal)}
-                      style={{
-                        backgroundColor: WHITE,
-                        border: `1px solid ${BORDER}`,
-                        borderTop: `4px solid ${portal.color}`,
-                        borderRadius: 6,
-                        padding: 28,
-                        boxShadow: '0 4px 16px rgba(0,0,0,0.02)',
-                        cursor: 'pointer',
-                        transition: 'all 0.25s ease',
-                        height: '100%',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'space-between',
-                      }}
-                      className="hover:-translate-y-1 hover:shadow-lg group"
-                    >
-                      <div>
-                        <div style={{
-                          width: 38,
-                          height: 38,
-                          borderRadius: 4,
-                          backgroundColor: portal.lightBg,
-                          color: portal.color,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          marginBottom: 20,
-                        }}>
-                          <Icon size={18} />
-                        </div>
-                        <h3 style={{
-                          fontFamily: 'var(--font-heading)',
-                          fontWeight: 700,
-                          fontSize: 17.5,
-                          color: DARK,
-                          marginBottom: 10,
-                        }}>
-                          {portal.title}
-                        </h3>
-                        <p style={{
-                          fontFamily: 'var(--font-sans)',
-                          fontSize: 13.5,
-                          color: MUTED,
-                          lineHeight: 1.6,
-                        }}>
-                          {portal.desc}
-                        </p>
-                      </div>
-                      <div style={{
-                        marginTop: 20,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        fontFamily: 'var(--font-sans)',
-                        fontSize: 13,
-                        fontWeight: 600,
-                        color: portal.color,
-                      }}>
-                        Launch Portal <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    </div>
-                  </ScrollReveal>
-                );
-              })}
+      {/* ── PORTAL LAUNCHER GRID ── */}
+      <section style={{ background: WHITE, padding: '80px 0', borderBottom: '1px solid #E2E8F0' }}>
+        <div className="container">
+          <ScrollReveal>
+            <div style={{ textAlign: 'center', marginBottom: 52 }}>
+              <span className="section-eyebrow-dark">Quick Access</span>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: 'clamp(24px, 2.5vw, 38px)', color: NAVY, letterSpacing: '-0.02em' }}>
+                Student Portals
+              </h2>
+              <p style={{ fontFamily: 'var(--font-sans)', fontSize: 14.5, color: MUTED, marginTop: 12 }}>All portals require your student credentials. Contact the IT cell if you face login issues.</p>
             </div>
-          </div>
-        </section>
+          </ScrollReveal>
 
-        {/* ── SECTION 2: ACADEMIC DOWNLOAD CENTER ── */}
-        <section style={{ padding: '80px 0 0' }}>
-          <div className="container">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              
-              {/* Left Column: Tab switcher and search */}
-              <div className="lg:col-span-4">
-                <ScrollReveal>
-                  <span className="section-eyebrow">Resource Center</span>
-                  <h2 style={{
-                    fontFamily: 'var(--font-heading)',
-                    fontWeight: 700,
-                    fontSize: 28,
-                    color: DARK,
-                    letterSpacing: '-0.01em',
-                    marginBottom: 24,
-                  }}>
-                    Academic Downloads
-                  </h2>
-
-                  {/* Tabs Selector list */}
-                  <div style={{
-                    backgroundColor: WHITE,
-                    border: `1px solid ${BORDER}`,
-                    borderRadius: 6,
-                    padding: '8px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 4,
-                    marginBottom: 20,
-                  }}>
-                    {[
-                      { id: 'syllabi', label: 'Program Syllabi', count: syllabiData.length },
-                      { id: 'timetables', label: 'Schedules & Calendars', count: timetableData.length },
-                      { id: 'forms', label: 'Applications & Circulars', count: formsData.length },
-                    ].map(tab => (
-                      <button
-                        key={tab.id}
-                        onClick={() => {
-                          setActiveTab(tab.id);
-                          setSearchQuery('');
-                        }}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          padding: '12px 16px',
-                          borderTop: 'none',
-                          borderRight: 'none',
-                          borderBottom: 'none',
-                          backgroundColor: activeTab === tab.id ? 'rgba(0,103,184,0.06)' : 'transparent',
-                          color: activeTab === tab.id ? BLUE : DARK,
-                          borderLeft: activeTab === tab.id ? `3px solid ${BLUE}` : '3px solid transparent',
-                          borderRadius: 4,
-                          cursor: 'pointer',
-                          fontWeight: activeTab === tab.id ? 600 : 500,
-                          fontFamily: 'var(--font-sans)',
-                          fontSize: 14,
-                          textAlign: 'left',
-                          transition: 'all 0.15s ease',
-                        }}
-                        className="hover:bg-[#F9F9F9]"
-                      >
-                        <span>{tab.label}</span>
-                        <span style={{
-                          fontSize: 11,
-                          fontFamily: 'var(--font-mono)',
-                          backgroundColor: activeTab === tab.id ? WHITE : GRAY,
-                          color: MUTED,
-                          padding: '2px 8px',
-                          borderRadius: 10,
-                          border: `1px solid ${activeTab === tab.id ? BORDER : 'transparent'}`,
-                        }}>
-                          {tab.count}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Filter Search Input (only shown for Syllabi) */}
-                  {activeTab === 'syllabi' && (
-                    <div style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 10,
-                      backgroundColor: WHITE,
-                      border: `1px solid ${BORDER}`,
-                      borderRadius: 4,
-                      padding: '8px 14px',
-                    }}>
-                      <Search size={14} style={{ color: MUTED }} />
-                      <input
-                        type="text"
-                        placeholder="Search syllabi..."
-                        value={searchQuery}
-                        onChange={e => setSearchQuery(e.target.value)}
-                        style={{
-                          border: 'none',
-                          outline: 'none',
-                          fontSize: 13,
-                          width: '100%',
-                          color: DARK,
-                        }}
-                      />
-                    </div>
-                  )}
-                </ScrollReveal>
-              </div>
-
-              {/* Right Column: Files Grid list */}
-              <div className="lg:col-span-8">
-                <ScrollReveal>
-                  <div style={{
-                    backgroundColor: WHITE,
-                    border: `1px solid ${BORDER}`,
-                    borderRadius: 6,
-                    overflow: 'hidden',
-                    boxShadow: '0 4px 16px rgba(0,0,0,0.02)',
-                  }}>
-                    {/* Header */}
-                    <div style={{
-                      padding: '16px 24px',
-                      backgroundColor: DARK,
-                      color: WHITE,
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: 10,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.06em',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                    }}>
-                      <span>Resource Name</span>
-                      <span>Action / Details</span>
-                    </div>
-
-                    {/* Body contents */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      
-                      {/* SYLLABI TAB */}
-                      {activeTab === 'syllabi' && (
-                        filteredSyllabi.length > 0 ? (
-                          filteredSyllabi.map((item, idx) => (
-                            <div
-                              key={item.course}
-                              style={{
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                padding: '18px 24px',
-                                borderBottom: idx < filteredSyllabi.length - 1 ? `1px solid ${BORDER}` : 'none',
-                              }}
-                            >
-                              <div>
-                                <h4 style={{ fontFamily: 'var(--font-sans)', fontWeight: 600, fontSize: 14.5, color: DARK }}>
-                                  {item.course}
-                                </h4>
-                                <span style={{ fontSize: 12, color: MUTED }}>Batch Syllabus: {item.batch}</span>
-                              </div>
-                              <a
-                                href={item.link}
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: 6,
-                                  fontSize: 12.5,
-                                  fontWeight: 600,
-                                  color: BLUE,
-                                  textDecoration: 'none',
-                                }}
-                              >
-                                <Download size={13} /> PDF ({item.size})
-                              </a>
-                            </div>
-                          ))
-                        ) : (
-                          <div style={{ padding: '48px 24px', textAlign: 'center', color: MUTED }}>
-                            <Info size={24} style={{ marginBottom: 12, color: MUTED }} />
-                            <p style={{ fontSize: 14.5 }}>No program syllabi matched your search.</p>
-                          </div>
-                        )
-                      )}
-
-                      {/* TIMETABLES TAB */}
-                      {activeTab === 'timetables' && (
-                        timetableData.map((item, idx) => (
-                          <div
-                            key={item.title}
-                            style={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              padding: '18px 24px',
-                              borderBottom: idx < timetableData.length - 1 ? `1px solid ${BORDER}` : 'none',
-                            }}
-                          >
-                            <div>
-                              <h4 style={{ fontFamily: 'var(--font-sans)', fontWeight: 600, fontSize: 14.5, color: DARK }}>
-                                {item.title}
-                              </h4>
-                              <span style={{ fontSize: 12, color: MUTED }}>Published: {item.date}</span>
-                            </div>
-                            <a
-                              href="#"
-                              style={{
-                                display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: 6,
-                                  fontSize: 12.5,
-                                  fontWeight: 600,
-                                  color: BLUE,
-                                  textDecoration: 'none',
-                              }}
-                            >
-                              <Download size={13} /> Download ({item.size})
-                            </a>
-                          </div>
-                        ))
-                      )}
-
-                      {/* FORMS TAB */}
-                      {activeTab === 'forms' && (
-                        formsData.map((item, idx) => (
-                          <div
-                            key={item.title}
-                            style={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              padding: '18px 24px',
-                              borderBottom: idx < formsData.length - 1 ? `1px solid ${BORDER}` : 'none',
-                            }}
-                          >
-                            <div>
-                              <h4 style={{ fontFamily: 'var(--font-sans)', fontWeight: 600, fontSize: 14.5, color: DARK }}>
-                                {item.title}
-                              </h4>
-                              <span style={{ fontSize: 12, color: MUTED }}>Category: {item.type}</span>
-                            </div>
-                            <a
-                              href="#"
-                              style={{
-                                display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: 6,
-                                  fontSize: 12.5,
-                                  fontWeight: 600,
-                                  color: BLUE,
-                                  textDecoration: 'none',
-                              }}
-                            >
-                              <Download size={13} /> Fill PDF ({item.size})
-                            </a>
-                          </div>
-                        ))
-                      )}
-
-                    </div>
-                  </div>
-                </ScrollReveal>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
-        {/* ── SECTION 3: IQAC ACCREDITATION & DISCLOSURES ── */}
-        <section style={{ padding: '80px 0 0' }}>
-          <div className="container">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              
-              {/* Accordion List (Governance) */}
-              <div className="lg:col-span-7">
-                <ScrollReveal>
-                  <span className="section-eyebrow">Mandatory Disclosures</span>
-                  <h2 style={{
-                    fontFamily: 'var(--font-heading)',
-                    fontWeight: 700,
-                    fontSize: 28,
-                    color: DARK,
-                    letterSpacing: '-0.01em',
-                    marginBottom: 32,
-                  }}>
-                    IQAC, NAAC &amp; Governance
-                  </h2>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    {complianceData.map((item, idx) => {
-                      const isOpen = activeAccordion === idx;
-                      return (
-                        <div
-                          key={item.title}
-                          style={{
-                            backgroundColor: WHITE,
-                            border: `1px solid ${BORDER}`,
-                            borderRadius: 4,
-                            overflow: 'hidden',
-                          }}
-                        >
-                          <button
-                            onClick={() => setActiveAccordion(isOpen ? -1 : idx)}
-                            style={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              width: '100%',
-                              padding: '18px 24px',
-                              backgroundColor: 'transparent',
-                              border: 'none',
-                              cursor: 'pointer',
-                              textAlign: 'left',
-                            }}
-                          >
-                            <span style={{
-                              fontFamily: 'var(--font-heading)',
-                              fontWeight: 700,
-                              fontSize: 15.5,
-                              color: isOpen ? BLUE : DARK,
-                              transition: 'color 0.15s ease',
-                            }}>
-                              {item.title}
-                            </span>
-                            <span style={{
-                              fontSize: 12,
-                              color: MUTED,
-                              transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                              transition: 'transform 0.2s ease',
-                            }}>
-                              ▼
-                            </span>
-                          </button>
-                          
-                          {isOpen && (
-                            <div style={{
-                              padding: '0 24px 24px',
-                              fontFamily: 'var(--font-sans)',
-                              fontSize: 14,
-                              color: MUTED,
-                              lineHeight: 1.6,
-                              borderTop: `1px solid ${BORDER}`,
-                              paddingTop: 16,
-                            }}>
-                              {item.content}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </ScrollReveal>
-              </div>
-
-              {/* Student Support Cells and Grievance submission */}
-              <div className="lg:col-span-5">
-                <ScrollReveal>
-                  <div style={{
-                    backgroundColor: WHITE,
-                    border: `1px solid ${BORDER}`,
-                    borderRadius: 6,
-                    padding: '32px',
-                    boxShadow: '0 4px 16px rgba(0,0,0,0.02)',
-                  }}>
-                    <span style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: 10,
-                      fontWeight: 600,
-                      color: BLUE,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.06em',
-                      display: 'block',
-                      marginBottom: 10,
-                    }}>
-                      Student Redressal
-                    </span>
-                    <h3 style={{
-                      fontFamily: 'var(--font-heading)',
-                      fontWeight: 700,
-                      fontSize: 20,
-                      color: DARK,
-                      marginBottom: 8,
-                    }}>
-                      Grievance Registry Cell
-                    </h3>
-                    <p style={{
-                      fontFamily: 'var(--font-sans)',
-                      fontSize: 13.5,
-                      color: MUTED,
-                      lineHeight: 1.6,
-                      marginBottom: 20,
-                    }}>
-                      Submit complaints, suggestions, or reports directly to the anti-ragging or grievances board anonymously.
-                    </p>
-
-                    <form onSubmit={handleComplaintSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                      <div>
-                        <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4, color: DARK }}>
-                          Student ID / Reference (Optional)
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="e.g. RD202611"
-                          value={complaintName}
-                          onChange={e => setComplaintName(e.target.value)}
-                          style={{
-                            width: '100%',
-                            padding: '8px 12px',
-                            border: `1px solid ${BORDER}`,
-                            borderRadius: 4,
-                            fontSize: 13,
-                          }}
-                        />
-                      </div>
-                      <div>
-                        <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4, color: DARK }}>
-                          Target Committee
-                        </label>
-                        <select
-                          value={complaintType}
-                          onChange={e => setComplaintType(e.target.value)}
-                          style={{
-                            width: '100%',
-                            padding: '8px 12px',
-                            border: `1px solid ${BORDER}`,
-                            borderRadius: 4,
-                            fontSize: 13,
-                            backgroundColor: WHITE,
-                          }}
-                        >
-                          <option value="Anti-Ragging">Anti-Ragging Board</option>
-                          <option value="Grievance">General Grievance Redressal</option>
-                          <option value="Hostel">Hostel Disciplinary Panel</option>
-                          <option value="Exam">Examination Disciplinary Cell</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4, color: DARK }}>
-                          Detailed Description *
-                        </label>
-                        <textarea
-                          placeholder="Please provide specifics..."
-                          rows={4}
-                          required
-                          value={complaintText}
-                          onChange={e => setComplaintText(e.target.value)}
-                          style={{
-                            width: '100%',
-                            padding: '8px 12px',
-                            border: `1px solid ${BORDER}`,
-                            borderRadius: 4,
-                            fontSize: 13,
-                            resize: 'vertical',
-                          }}
-                        />
-                      </div>
-
-                      {complaintSubmitted && (
-                        <div style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 8,
-                          padding: '8px 12px',
-                          backgroundColor: 'rgba(16,124,16,0.1)',
-                          border: '1px solid #107C10',
-                          borderRadius: 4,
-                          fontSize: 12.5,
-                          color: '#107C10',
-                        }}>
-                          <CheckCircle size={14} /> Report submitted successfully. Reference ID generated.
-                        </div>
-                      )}
-
-                      <button
-                        type="submit"
-                        style={{
-                          width: '100%',
-                          border: 'none',
-                          padding: '10px 16px',
-                          backgroundColor: BLUE,
-                          color: WHITE,
-                          fontFamily: 'var(--font-sans)',
-                          fontSize: 13.5,
-                          fontWeight: 600,
-                          borderRadius: 4,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        Submit Report
-                      </button>
-                    </form>
-                  </div>
-                </ScrollReveal>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
-      </main>
-
-      {/* ── MOCK LOGIN PORTAL OVERLAY ── */}
-      {loginModal && (
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          backgroundColor: 'rgba(0,0,0,0.4)',
-          backdropFilter: 'blur(4px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 9999,
-          padding: 16,
-        }}>
-          <div
-            className="fluent-fade-in"
-            style={{
-              backgroundColor: WHITE,
-              border: `1px solid ${BORDER}`,
-              borderRadius: 6,
-              width: '100%',
-              maxWidth: 420,
-              boxShadow: '0 20px 48px rgba(0,0,0,0.15)',
-              overflow: 'hidden',
-            }}
-          >
-            {/* Modal Header */}
-            <div style={{
-              padding: '24px 28px',
-              borderBottom: `1px solid ${BORDER}`,
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              backgroundColor: loginModal.lightBg,
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ color: loginModal.color }}><Lock size={18} /></span>
-                <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16, color: DARK }}>
-                  {loginModal.title} Login
-                </span>
-              </div>
-              <button
-                onClick={() => {
-                  setLoginModal(null);
-                  setLoginError('');
-                  setUsername('');
-                  setPassword('');
-                }}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  color: MUTED,
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Modal Body / Login Form */}
-            <form onSubmit={handleLoginSubmit} style={{ padding: '28px' }}>
-              
-              {loginSuccess ? (
-                <div style={{
-                  padding: '24px 0',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: 12,
-                  textAlign: 'center',
-                }}>
-                  <CheckCircle size={40} style={{ color: '#107C10' }} />
-                  <h4 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 18, color: DARK }}>
-                    SSO Handshake Successful!
-                  </h4>
-                  <p style={{ fontFamily: 'var(--font-sans)', fontSize: 13, color: MUTED, maxWidth: 260 }}>
-                    Redirecting to institutional dashboard...
-                  </p>
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: DARK, marginBottom: 6 }}>
-                      {loginModal.role} *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. RD261099"
-                      value={username}
-                      onChange={e => setUsername(e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '10px 14px',
-                        border: `1px solid ${BORDER}`,
-                        borderRadius: 4,
-                        fontSize: 14,
-                        outline: 'none',
-                      }}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: DARK, marginBottom: 6 }}>
-                      Portal Access Password *
-                    </label>
-                    <div style={{ position: 'relative' }}>
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={e => setPassword(e.target.value)}
-                        style={{
-                          width: '100%',
-                          padding: '10px 14px',
-                          paddingRight: 40,
-                          border: `1px solid ${BORDER}`,
-                          borderRadius: 4,
-                          fontSize: 14,
-                          outline: 'none',
-                        }}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        style={{
-                          position: 'absolute',
-                          right: 12,
-                          top: '50%',
-                          transform: 'translateY(-50%)',
-                          background: 'none',
-                          border: 'none',
-                          cursor: 'pointer',
-                          color: MUTED,
-                          display: 'flex',
-                          alignItems: 'center',
-                        }}
-                      >
-                        {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                      </button>
-                    </div>
-                  </div>
-
-                  {loginError && (
-                    <div style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      padding: '8px 12px',
-                      backgroundColor: '#FDE8E8',
-                      border: '1px solid #A80000',
-                      borderRadius: 4,
-                      fontSize: 12.5,
-                      color: '#A80000',
-                    }}>
-                      <AlertCircle size={14} /> {loginError}
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    style={{
-                      width: '100%',
-                      border: 'none',
-                      padding: '10px 16px',
-                      backgroundColor: loginModal.color,
-                      color: WHITE,
-                      fontFamily: 'var(--font-sans)',
-                      fontSize: 14,
-                      fontWeight: 600,
-                      borderRadius: 4,
-                      cursor: 'pointer',
-                      marginTop: 10,
-                    }}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }}>
+            {PORTAL_TILES.map((tile, i) => {
+              const Icon = tile.icon;
+              const Tag = tile.external ? 'a' : 'button';
+              const extraProps = tile.external ? { href: tile.href, target: '_blank', rel: 'noopener noreferrer' } : { onClick: () => document.getElementById('downloads-section')?.scrollIntoView({ behavior: 'smooth' }) };
+              return (
+                <ScrollReveal key={tile.label} delay={i * 0.05}>
+                  <Tag {...extraProps} className="portal-tile" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 16, padding: '28px', borderRadius: 16, border: '1px solid #E2E8F0', background: WHITE, textDecoration: 'none', cursor: 'pointer', transition: 'all 0.4s cubic-bezier(0.16,1,0.3,1)' }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = tile.color; e.currentTarget.style.transform = 'translateY(-6px)'; e.currentTarget.style.boxShadow = `0 20px 40px rgba(3,15,38,0.1), 0 0 0 1px ${tile.color}25`; }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor = '#E2E8F0'; e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none'; }}
                   >
-                    Authenticate SSO
-                  </button>
-                </div>
-              )}
-
-            </form>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                      <div style={{ width: 52, height: 52, borderRadius: 14, background: tile.bg, border: `1px solid ${tile.color}20`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <Icon size={24} style={{ color: tile.color }} />
+                      </div>
+                      {tile.external && <ExternalLink size={14} style={{ color: '#CBD5E1' }} />}
+                    </div>
+                    <div>
+                      <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17, color: NAVY, marginBottom: 6 }}>{tile.label}</div>
+                      <div style={{ fontFamily: 'var(--font-sans)', fontSize: 13, color: MUTED }}>{tile.sub}</div>
+                    </div>
+                  </Tag>
+                </ScrollReveal>
+              );
+            })}
           </div>
         </div>
-      )}
+      </section>
+
+      {/* ── DOWNLOADS SECTION ── */}
+      <section id="downloads-section" style={{ background: PARCHMENT, padding: '100px 0', borderBottom: '1px solid #E8E0D0' }}>
+        <div className="container">
+          <ScrollReveal>
+            <div style={{ textAlign: 'center', marginBottom: 52 }}>
+              <span className="section-eyebrow-dark">Resources</span>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: 'clamp(24px, 2.5vw, 38px)', color: NAVY, letterSpacing: '-0.02em' }}>
+                Downloads &amp; Documents
+              </h2>
+            </div>
+          </ScrollReveal>
+
+          {/* Category tabs */}
+          <div style={{ display: 'flex', gap: 10, marginBottom: 36, flexWrap: 'wrap' }}>
+            {DOWNLOADS.map(d => (
+              <button
+                key={d.category}
+                onClick={() => setActiveDownload(d.category)}
+                className={`filter-pill ${activeDownload === d.category ? 'filter-pill-active' : 'filter-pill-inactive'}`}
+              >
+                {d.category}
+              </button>
+            ))}
+          </div>
+
+          {/* File list */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 14 }}>
+            {DOWNLOADS.find(d => d.category === activeDownload)?.items.map((item, i) => (
+              <ScrollReveal key={item.name} delay={i * 0.04}>
+                <div className="hover-card-lift" style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                  padding: '18px 22px',
+                  borderRadius: 12,
+                  border: '1px solid #E2E8F0',
+                  background: WHITE,
+                }}>
+                  <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+                    <div style={{ width: 40, height: 40, borderRadius: 9, background: 'rgba(227,185,92,0.1)', border: '1px solid rgba(227,185,92,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <FileText size={18} style={{ color: GOLD_D }} />
+                    </div>
+                    <div>
+                      <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 14, color: NAVY, marginBottom: 3 }}>{item.name}</div>
+                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: MUTED, letterSpacing: '0.04em' }}>{item.type} · {item.size}</div>
+                    </div>
+                  </div>
+                  <button
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: 6,
+                      padding: '8px 16px', borderRadius: 8,
+                      background: 'linear-gradient(135deg, #E3B95C, #C59B27)',
+                      border: 'none', cursor: 'pointer',
+                      fontFamily: 'var(--font-heading)', fontSize: 12, fontWeight: 700, color: NAVY,
+                      whiteSpace: 'nowrap',
+                      boxShadow: '0 4px 10px rgba(197,155,39,0.2)',
+                    }}
+                  >
+                    <Download size={13} />
+                    Download
+                  </button>
+                </div>
+              </ScrollReveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── COMPLIANCE SECTION ── */}
+      <section style={{ background: WHITE, padding: '80px 0' }}>
+        <div className="container">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 72, alignItems: 'start' }}>
+            <ScrollReveal>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+                <div style={{ width: 48, height: 48, borderRadius: 12, background: 'rgba(227,185,92,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Shield size={22} style={{ color: GOLD_D }} />
+                </div>
+                <span className="section-eyebrow-dark" style={{ margin: 0 }}>Compliance</span>
+              </div>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: 32, color: NAVY, letterSpacing: '-0.015em', marginBottom: 16 }}>
+                Policies &amp; Regulations
+              </h2>
+              <p style={{ fontFamily: 'var(--font-sans)', fontSize: 14.5, color: MUTED, lineHeight: 1.7 }}>
+                RD National College is committed to full transparency and regulatory compliance. All institutional policies are available to students and parents on request.
+              </p>
+            </ScrollReveal>
+
+            <div>
+              {COMPLIANCE.map((item, i) => (
+                <ScrollReveal key={item.title} delay={i * 0.04}>
+                  <AccordionItem title={item.title} desc={item.desc} />
+                </ScrollReveal>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section style={{ background: NAVY, padding: '80px 0', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', inset: 0, opacity: 0.02, backgroundImage: 'radial-gradient(#E3B95C 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
+        <div className="container" style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
+          <ScrollReveal>
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 800, fontSize: 34, color: WHITE, letterSpacing: '-0.015em', marginBottom: 16 }}>
+              Need Help? We're Available
+            </h2>
+            <p style={{ fontFamily: 'var(--font-sans)', fontSize: 15, color: '#94A3B8', marginBottom: 36, maxWidth: 420, margin: '0 auto 36px' }}>
+              Our IT Cell and administrative staff are available during office hours to assist with any portal access issues.
+            </p>
+            <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
+              <Link to="/contact" className="btn-premium-primary" style={{ fontSize: 14, padding: '12px 28px' }}>
+                Contact Admin Office <ArrowRight size={14} />
+              </Link>
+              <a href="tel:+917373747474" className="btn-premium-secondary" style={{ fontSize: 14, padding: '12px 26px' }}>
+                Call: +91 7373 747 474
+              </a>
+            </div>
+          </ScrollReveal>
+        </div>
+      </section>
     </>
   );
 }
